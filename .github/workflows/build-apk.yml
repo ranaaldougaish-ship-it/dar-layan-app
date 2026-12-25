@@ -27,10 +27,21 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Fix Android folder structure
+        run: |
+          for item in gradlew gradlew.bat settings.gradle capacitor.settings.gradle variables.gradle gradle.properties gradle; do
+            if [ -e "$item" ] && [ ! -e "android/$item" ]; then
+              mv "$item" android/
+            fi
+          done
+          rm -f android/local.properties
+          echo "Contents of android folder:"
+          ls -la android
+
       - name: Build Debug APK
         working-directory: android
         run: |
-          if [ -f "./gradlew" ]; then
+          if [ -f "./gradlew" ] && [ -f "gradle/wrapper/gradle-wrapper.jar" ]; then
             chmod +x gradlew
             ./gradlew assembleDebug
           else
