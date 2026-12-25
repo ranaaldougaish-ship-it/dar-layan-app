@@ -19,16 +19,31 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Grant execute permission for gradlew
-        working-directory: android
-        run: chmod +x gradlew
-
       - name: Build Debug APK
-        working-directory: android
-        run: ./gradlew assembleDebug
+        run: |
+          echo "Contents of android folder:"
+          ls -la android
+          if [ -f "android/gradlew" ]; then
+            cd android
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          elif [ -f "android/android/gradlew" ]; then
+            cd android/android
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          elif [ -f "android/settings.gradle" ] || [ -f "android/settings.gradle.kts" ]; then
+            cd android
+            gradle assembleDebug
+          elif [ -f "android/android/settings.gradle" ] || [ -f "android/android/settings.gradle.kts" ]; then
+            cd android/android
+            gradle assembleDebug
+          else
+            echo "Error: Could not find gradlew or settings.gradle inside android/"
+            exit 1
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: DarLayan-APK
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: "**/app/build/outputs/apk/debug/*.apk"
